@@ -1,0 +1,83 @@
+# notes:
+# - python >= 3.7 required for datetime.fromisoformat
+# - we have chosen to make the following dependencies optional:
+#   - astropy
+#   - requests
+# - the conda-forge deps analyzer reports cython as missing, but it's appropriately
+#   marked as build-time-only
+schema_version: 1
+
+context:
+  name: toasty
+  version: "0.20.1"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/${{ name[0] }}/${{ name }}/toasty-${{ version }}.tar.gz
+  sha256: d1a17206fc5dad1c68ba7f55ff4261915ebc4a2d14603c78a44a86ab94136fad
+
+build:
+  number: 2
+  skip: match(python, "<3.7")
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - toasty=toasty.cli:entrypoint
+
+requirements:
+  build:
+    - ${{ compiler("c") }}
+    - ${{ stdlib("c") }}
+    - if: build_platform != target_platform
+      then: python
+    - if: build_platform != target_platform
+      then: cross-python_${{ target_platform }}
+    - if: build_platform != target_platform
+      then: cython
+    - if: build_platform != target_platform
+      then: numpy
+  host:
+    - cython
+    - numpy
+    - pip
+    - setuptools
+    - python
+  run:
+    - filelock >=3
+    - pillow >=7.0
+    - python
+    - pyyaml >=5.0
+    - reproject >=0.8
+    - shapely
+    - tqdm >=4.0
+    - wwt_data_formats >=0.12
+
+tests:
+  - python:
+      imports:
+        - toasty
+      pip_check: true
+  - requirements:
+      run:
+        - astropy-base
+        - if: not win
+          then: healpy
+        - openexr-python
+        - pip
+        - pytest
+    script:
+      - toasty --help
+      - pytest --pyargs toasty
+
+about:
+  summary: Generate TOAST image tile pyramids from existing image data
+  license: MIT
+  license_file: LICENSE
+  homepage: https://toasty.readthedocs.io/
+
+extra:
+  recipe-maintainers:
+    - pkgw
