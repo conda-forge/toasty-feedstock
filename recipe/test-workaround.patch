@@ -1,0 +1,21 @@
+diff --git a/toasty/tests/test_multi_tan.py b/toasty/tests/test_multi_tan.py
+index 5273576..e53789d 100644
+--- a/toasty/tests/test_multi_tan.py
++++ b/toasty/tests/test_multi_tan.py
+@@ -7,6 +7,7 @@ from __future__ import absolute_import, division, print_function
+ import numpy as np
+ import numpy.testing as nt
+ import os.path
++import platform
+ import pytest
+ import sys
+ from xml.etree import ElementTree as etree
+@@ -83,7 +84,7 @@ class TestMultiTan(object):
+ 
+     # Gross workaround for platform differences in the XML output.
+ 
+-    if sys.platform == "darwin":
++    if sys.platform == "darwin" and platform.machine() != "arm64":
+         WTML = WTML.replace('Dec="0.7438249862258411"', 'Dec="0.743824986225841"')
+ 
+     # Back to the non-gross stuff.
